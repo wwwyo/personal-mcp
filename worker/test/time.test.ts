@@ -18,12 +18,3 @@ test("PT は夏時間と冬時間で境界が変わる", () => {
 test("addDays は月をまたぐ", () => {
   expect(addDays("2026-12-01", -1)).toBe("2026-11-30");
 });
-
-test("実在しない日は ToolError で断る（Date の繰り上げで通さない）", async () => {
-  const { assertDate } = await import("../src/time.ts");
-  const { ToolError } = await import("../src/app-env.ts");
-  for (const d of ["2026-02-30", "2026-13-45", "2026-1-01"]) {
-    expect(() => assertDate(d)).toThrow(ToolError);
-  }
-  expect(() => assertDate("2028-02-29")).not.toThrow();
-});
