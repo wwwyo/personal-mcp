@@ -16,9 +16,15 @@ export function decodeEntities(s: string): string {
 
 /** HTML を素の文字にする（段落・改行は空白 1 つ、タグは消す） */
 export function stripHtml(html: string): string {
-  return decodeEntities(html.replace(/<(br|\/p|\/li|\/pre)[^>]*>/gi, " ").replace(/<[^>]*>/g, ""))
-    .replace(/\s+/g, " ")
-    .trim();
+  let text = html.replace(/<(br|\/p|\/li|\/pre)[^>]*>/gi, " ");
+  // 1 回で消すと "<scr<b>ipt>" のような入れ子から新しいタグが残るので、変わらなくなるまで消す。
+  // 返す先は HTML ではないが、本文がそのままどこかに描かれても要素にならないようにしておく。
+  let prev: string;
+  do {
+    prev = text;
+    text = text.replace(/<[^>]*>/g, "");
+  } while (text !== prev);
+  return decodeEntities(text).replace(/\s+/g, " ").trim();
 }
 
 /** max 文字で切り、切ったら末尾に … を付ける */
