@@ -23,9 +23,9 @@ if git ls-files --error-unmatch fnox.local.toml >/dev/null 2>&1; then
   exit 1
 fi
 
-required=(MCP_BEARER_TOKEN PRODUCTHUNT_API_TOKEN)
-# 任意の secret は今は無い。空配列は macOS の bash 3.2 の set -u で落ちるので ${optional[@]+...} で展開する
-optional=()
+required=(MCP_BEARER_TOKEN)
+# env.ts で optional のもの。無ければ producthunt_top だけが理由を返す
+optional=(PRODUCTHUNT_API_TOKEN)
 
 if (($# > 0)); then
   names=("$@")

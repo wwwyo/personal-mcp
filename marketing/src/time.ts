@@ -1,10 +1,14 @@
 /** 日付まわり。Product Hunt の 1 日は太平洋時間（PT）。worker/src/time.ts の写し（Langfuse 用の isoSeconds は除く）。 */
 
+import { ToolError } from "./app-env.ts";
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** 形と暦の両方を見る。Date は 2026-02-30 を 3/2 に繰り上げて受けるので、読み戻して一致を確かめる */
 export function assertDate(date: string): void {
-  if (!DATE_RE.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
-    throw new Error(`invalid date: ${date}（YYYY-MM-DD）`);
+  const t = new Date(`${date}T00:00:00Z`);
+  if (!DATE_RE.test(date) || Number.isNaN(t.getTime()) || t.toISOString().slice(0, 10) !== date) {
+    throw new ToolError(`無効な日付: ${date}（YYYY-MM-DD の実在する日）`);
   }
 }
 
