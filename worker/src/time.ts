@@ -1,4 +1,4 @@
-/** 日付まわり。daily/ の日付は JST、Product Hunt の 1 日は太平洋時間（PT）。 */
+/** 日付まわり。daily/ の日付は JST。 */
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -20,7 +20,7 @@ export function dateIn(timeZone: string, at: Date = new Date()): string {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-/** タイムゾーンの UTC オフセット（分）。DST がある PT のためにその時点で計算する */
+/** タイムゾーンの UTC オフセット（分）。DST がある地域でもずれないよう、その時点で計算する */
 function offsetMinutes(timeZone: string, at: Date): number {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,

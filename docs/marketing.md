@@ -34,8 +34,8 @@ s() { fnox -c ./fnox.local.toml set "$1" --provider age; }
 # portal との間の bearer token は worker/ とは別に新しく作る
 fnox -c ./fnox.local.toml set MCP_BEARER_TOKEN --provider age --generate --generate-type hex --length 64
 
-# Product Hunt の token は worker/ の fnox から移す（値は画面に出さない）
-(cd ../worker && fnox get PRODUCTHUNT_API_TOKEN) | s PRODUCTHUNT_API_TOKEN
+# Product Hunt の token は me の mise から移す（値は画面に出さない）
+mise exec -C ~/src/github.com/wwwyo/me -- printenv PRODUCTHUNT_API_TOKEN | s PRODUCTHUNT_API_TOKEN
 
 bun run secrets:sync      # fnox で復号して void secret put に流す
 bunx void secret list     # 名前だけ確かめる

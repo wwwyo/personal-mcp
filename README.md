@@ -5,7 +5,7 @@
 
 自分用の MCP server を 3 つ持つ monorepo。
 
-- `worker/`: 自分の API key で Langfuse・X・Product Hunt を呼ぶツールを 1 つにまとめた remote MCP server。[Void](https://void.cloud)（VoidZero）で作って Cloudflare Workers にデプロイする
+- `worker/`: 自分の API key で自分の Langfuse・X を読むツールを 1 つにまとめた remote MCP server。[Void](https://void.cloud)（VoidZero）で作って Cloudflare Workers にデプロイする
 - `marketing/`: Product Hunt や X の公開投稿など、誰でも見られる市場の情報を読む remote MCP server（Worker 名 `marketing-mcp`）。作り方は worker/ と同じ
 - `camera/`: この Mac のカメラで手元を 1 枚撮って返すローカルの MCP server。Cloudflare Tunnel 越しに呼ぶ
 
@@ -13,10 +13,10 @@
 
 ## Worker（worker/）
 
-key は Worker の secret にだけ置き、ツールはサーバー側で API を呼んで結果だけを返す。クラウドで動く agent（定時のルーティンなど）が、key を持たずに自分の活動記録・X の投稿とブックマーク・Product Hunt のランキングを読める。
+key は Worker の secret にだけ置き、ツールはサーバー側で API を呼んで結果だけを返す。クラウドで動く agent（定時のルーティンなど）が、key を持たずに自分の活動記録と X の投稿・ブックマークを読める。
 
 ```text
-agent ──OAuth──▶ MCP Server Portal ──Bearer──▶ personal-mcp（Workers）──▶ Langfuse / X / Product Hunt
+agent ──OAuth──▶ MCP Server Portal ──Bearer──▶ personal-mcp（Workers）──▶ Langfuse / X
                                                  └ secret（fnox → void secret put）
 ```
 
@@ -30,7 +30,6 @@ agent ──OAuth──▶ MCP Server Portal ──Bearer──▶ personal-mcp�
 | `x_posts` | 自分の投稿（`since_id` より新しいもの。reply・RT は既定で除く） |
 | `x_bookmarks` | 未読のブックマーク（既定 1 ページ 5 件。課金を抑える） |
 | `x_bookmarks_mark_seen` | 書き出し済みのブックマークを既読にする（X には書かない） |
-| `producthunt_top` | Product Hunt のその日（太平洋時間）の票数順 Top N |
 
 X 以外は読み取りだけで、X への書き込みもしない。X API は読んだ投稿 1 件ごとの従量課金。
 
@@ -47,7 +46,7 @@ bun run secrets:sync                      # fnox で復号して void secret put
 gh workflow run deploy.yml -R wwwyo/personal-mcp  # Actions が void deploy（以後は worker/ を変えた main へのマージで自動）
 ```
 
-`MCP_BEARER_TOKEN` を Bearer で付けて `POST https://personal-mcp.<subdomain>.workers.dev/mcp` に `tools/list` を送り、7 つのツールが返れば動いている。portal への登録と各 key の入れ方は [docs/setup.md](docs/setup.md)。
+`MCP_BEARER_TOKEN` を Bearer で付けて `POST https://personal-mcp.<subdomain>.workers.dev/mcp` に `tools/list` を送り、6 つのツールが返れば動いている。portal への登録と各 key の入れ方は [docs/setup.md](docs/setup.md)。
 
 ## marketing（marketing/）
 

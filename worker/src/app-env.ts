@@ -20,8 +20,6 @@ export interface Env {
   /** 初回だけ使う種。以後のローテート後の token は Durable Object が持つ */
   X_REFRESH_TOKEN?: string;
   X_TOKENS: DurableObjectNamespace<XTokenStore>;
-
-  PRODUCTHUNT_API_TOKEN?: string;
 }
 
 /** ツールが利用者向けに返すエラー。メッセージに secret の値を含めない。 */
