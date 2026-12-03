@@ -2,7 +2,6 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { type Env, ToolError, requireSecret } from "./app-env.ts";
 import { LangfuseClient, assertReadablePath, daySessions, sessionRecords } from "./langfuse.ts";
-import { topPosts } from "./producthunt.ts";
 import { dateIn } from "./time.ts";
 import { XClient, type XTokenRpc, storeFromRpc } from "./x.ts";
 
@@ -142,20 +141,6 @@ export function buildServer(env: Env): McpServer {
         const s = await xClient(env).markSeen(ids, walk_complete);
         return { seen_count: s.seen_ids.length, walk_complete: s.walk_complete };
       }),
-  );
-
-  server.registerTool(
-    "producthunt_top",
-    {
-      title: "Product Hunt: その日の人気 Top N",
-      description: "Product Hunt で date（太平洋時間の暦日。省略時は PT の昨日）に投稿された製品の票数順 Top N。",
-      inputSchema: {
-        date: DATE.optional(),
-        n: z.number().int().min(1).max(20).optional().describe("既定 5"),
-      },
-      annotations: READ_ONLY,
-    },
-    ({ date, n }) => run(() => topPosts(env, { date, n })),
   );
 
   return server;

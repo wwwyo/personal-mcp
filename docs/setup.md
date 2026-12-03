@@ -49,10 +49,9 @@ s() { fnox -c ./fnox.local.toml set "$1" --provider age; }
 # portal との間の bearer token は新しく作る
 fnox -c ./fnox.local.toml set MCP_BEARER_TOKEN --provider age --generate --generate-type hex --length 64
 
-# いま mise にある key をそのまま移す（global mise の Langfuse、me の Product Hunt と X の Client ID / Secret）
+# いま mise にある key をそのまま移す（global mise の Langfuse、me の X の Client ID / Secret）
 mise exec -C ~ -- printenv LANGFUSE_PUBLIC_KEY | s LANGFUSE_PUBLIC_KEY
 mise exec -C ~ -- printenv LANGFUSE_SECRET_KEY | s LANGFUSE_SECRET_KEY
-mise exec -C ~/src/github.com/wwwyo/me -- printenv PRODUCTHUNT_API_TOKEN | s PRODUCTHUNT_API_TOKEN
 mise exec -C ~/src/github.com/wwwyo/me -- printenv X_CLIENT_ID | s X_CLIENT_ID
 mise exec -C ~/src/github.com/wwwyo/me -- printenv X_CLIENT_SECRET | s X_CLIENT_SECRET   # confidential client のときだけ
 ```
@@ -133,7 +132,7 @@ fnox get MCP_BEARER_TOKEN | sed 's/^/Authorization: Bearer /' \
     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -r '.result.tools[].name'
 ```
 
-`langfuse_day_sessions` のような実 API を呼ぶ確認は、課金のない Langfuse・Product Hunt から始める。X は 1 回ごとに課金される。
+`langfuse_day_sessions` のような実 API を呼ぶ確認は、課金のない Langfuse から始める。X は 1 回ごとに課金される。
 
 ## ブックマークの既読
 
