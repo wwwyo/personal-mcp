@@ -1,5 +1,5 @@
 import { ToolError } from "./app-env.ts";
-import { clip } from "./text.ts";
+import { clip, stripHtml } from "./text.ts";
 
 // X の公開投稿を 1 件、URL から読む（検索と返信は下の v2）。x.com を直接開くとログイン画面か空の JS が返るので、
 // FixTweet プロジェクトの非公式 API（api.fxtwitter.com。key 不要）を使う。
@@ -165,6 +165,31 @@ async function getV2(url: URL, fetchImpl: typeof fetch): Promise<Response> {
   }
 }
 
+/** FxTwitter が JSON の message で理由を返していれば添える（検索が X 側の制限で止まっているときなど） */
+function apiMessage(body: unknown): string {
+  const m = typeof body === "object" && body !== null ? (body as { message?: unknown }).message : undefined;
+  return typeof m === "string" && m.trim() !== "" ? `: ${clip(stripHtml(m), 200)}` : "";
+}
+
+async function v2Failure(res: Response, label: string): Promise<ToolError> {
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch {
+    body = undefined;
+  }
+  return new ToolError(`FxTwitter v2 ${label}: HTTP ${res.status}${apiMessage(body)}（${V2_NOTE}）`);
+}
+
+/** HTTP 200 でも本文の code が 200 以外なら失敗として扱う */
+function bodyFailure(body: unknown, label: string): ToolError | null {
+  const code = typeof body === "object" && body !== null ? (body as { code?: unknown }).code : undefined;
+  if (typeof code === "number" && code !== 200) {
+    return new ToolError(`FxTwitter v2 ${label}: code ${code}${apiMessage(body)}（${V2_NOTE}）`);
+  }
+  return null;
+}
+
 async function v2Json<T>(res: Response): Promise<T> {
   try {
     return (await res.json()) as T;
@@ -200,8 +225,10 @@ export async function searchPosts(args: SearchArgs, fetchImpl: typeof fetch = fe
       warnings: ["FxTwitter の検索はこの語を索引していない（404）。語や feed を変えるか、0 件として扱う。投稿が無い証拠にはならない"],
     };
   }
-  if (!res.ok) throw new ToolError(`FxTwitter v2 search: HTTP ${res.status}（${V2_NOTE}）`);
+  if (!res.ok) throw await v2Failure(res, "search");
   const body = await v2Json<{ results?: unknown; cursor?: { bottom?: unknown } | null }>(res);
+  const failed = bodyFailure(body, "search");
+  if (failed) throw failed;
   if (!Array.isArray(body.results)) throw new ToolError(`FxTwitter v2 search の応答に results が無い（${V2_NOTE}）`);
   // 1 件ずつ { status: {...} } で包まれていることも、投稿そのものが並ぶこともある
   const results = body.results
@@ -233,13 +260,15 @@ export async function readReplies(args: RepliesArgs, fetchImpl: typeof fetch = f
   if (res.status === 404) {
     throw new ToolError(`投稿 ${id} の返信は読めない（削除・鍵アカウント・存在しない、または FxTwitter の不調）`);
   }
-  if (!res.ok) throw new ToolError(`FxTwitter v2 conversation: HTTP ${res.status}（${V2_NOTE}）`);
+  if (!res.ok) throw await v2Failure(res, "conversation");
   const body = await v2Json<{
     status?: unknown;
     thread?: unknown;
     replies?: unknown;
     cursor?: { bottom?: unknown } | null;
   }>(res);
+  const failed = bodyFailure(body, "conversation");
+  if (failed) throw failed;
   if (!isTweet(body.status)) throw new ToolError(`FxTwitter v2 conversation の応答に status が無い（${V2_NOTE}）`);
   const thread = Array.isArray(body.thread) ? body.thread.filter(isTweet) : [];
   const replies = Array.isArray(body.replies) ? body.replies.filter(isTweet) : [];

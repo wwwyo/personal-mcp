@@ -180,3 +180,13 @@ test("replies は 404 と status の無い応答を分かるエラーにする",
     "status が無い",
   );
 });
+
+test("search が止まっているときは FxTwitter の message を添えて返す", async () => {
+  const msg = "X/Twitter search is unavailable due to current API limitations.";
+  await expect(
+    searchPosts({ query: "x" }, fakeFetch(() => json({ code: 503, message: msg }, 503)).fetch),
+  ).rejects.toThrow(`HTTP 503: ${msg}`);
+  await expect(searchPosts({ query: "x" }, fakeFetch(() => json({ code: 503, message: msg })).fetch)).rejects.toThrow(
+    `code 503: ${msg}`,
+  );
+});
