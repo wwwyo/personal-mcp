@@ -13,4 +13,5 @@ export default defineEnv({
   X_CLIENT_ID: string().optional(),
   X_CLIENT_SECRET: string().optional(),
   X_REFRESH_TOKEN: string().optional(),
+  PRODUCTHUNT_API_TOKEN: string().optional(),
 });

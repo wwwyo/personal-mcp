@@ -2,7 +2,7 @@
 
 ## Story
 
-本人が、自分の API key を手元に置かないクラウドの agent に、自分の活動記録や X の投稿・ブックマークを読ませる。
+本人が、自分の API key を手元に置かないクラウドの agent に、自分の活動記録や X・Product Hunt の情報を読ませる。
 
 本人が、マーケの作業中の agent に、Product Hunt や X の公開投稿など市場の情報を読ませる。
 
@@ -31,7 +31,8 @@ personal-mcp/
 │   │   ├── x.ts            X API の client（投稿・ブックマーク）
 │   │   ├── x-state.ts      X の token のローテートとブックマークの既読（storage を差し替えてテストする）
 │   │   ├── x-token-store.ts  x-state を持つ Durable Object のクラス
-│   │   ├── time.ts         JST の暦日
+│   │   ├── producthunt.ts  Product Hunt API v2
+│   │   ├── time.ts         JST / PT の暦日
 │   │   └── app-env.ts      ツールに渡す設定の型と ToolError
 │   ├── test/               Vitest（fetch を偽物にして API の呼び方を確かめる）
 │   ├── scripts/sync-secrets.sh  fnox → void secret put

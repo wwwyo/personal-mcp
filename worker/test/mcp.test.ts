@@ -30,6 +30,7 @@ test("tools/list で全ツールが見える", async () => {
     "langfuse_day_sessions",
     "langfuse_get",
     "langfuse_session_records",
+    "producthunt_top",
     "x_bookmarks",
     "x_bookmarks_mark_seen",
     "x_posts",
@@ -38,10 +39,10 @@ test("tools/list で全ツールが見える", async () => {
 
 test("secret が無いツールは isError で理由を返す", async () => {
   const res = await handleMcp(
-    rpc({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "langfuse_day_sessions", arguments: {} } }),
+    rpc({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "producthunt_top", arguments: {} } }),
     env,
   );
   const body = (await res.json()) as { result: { isError: boolean; content: { text: string }[] } };
   expect(body.result.isError).toBe(true);
-  expect(body.result.content[0]!.text).toContain("LANGFUSE_PUBLIC_KEY");
+  expect(body.result.content[0]!.text).toContain("PRODUCTHUNT_API_TOKEN");
 });

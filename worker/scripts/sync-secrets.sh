@@ -22,7 +22,7 @@ if git ls-files --error-unmatch fnox.local.toml >/dev/null 2>&1; then
   exit 1
 fi
 
-required=(MCP_BEARER_TOKEN LANGFUSE_PUBLIC_KEY LANGFUSE_SECRET_KEY X_CLIENT_ID X_REFRESH_TOKEN)
+required=(MCP_BEARER_TOKEN LANGFUSE_PUBLIC_KEY LANGFUSE_SECRET_KEY X_CLIENT_ID X_REFRESH_TOKEN PRODUCTHUNT_API_TOKEN)
 optional=(X_CLIENT_SECRET)
 
 if (($# > 0)); then

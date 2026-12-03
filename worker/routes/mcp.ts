@@ -17,6 +17,7 @@ const mcp = defineHandler((c) => {
     X_CLIENT_ID: env.X_CLIENT_ID,
     X_CLIENT_SECRET: env.X_CLIENT_SECRET,
     X_REFRESH_TOKEN: env.X_REFRESH_TOKEN,
+    PRODUCTHUNT_API_TOKEN: env.PRODUCTHUNT_API_TOKEN,
     X_TOKENS: c.env.X_TOKENS as Env["X_TOKENS"],
   };
   return handleMcp(c.req.raw, appEnv);

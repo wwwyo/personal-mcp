@@ -14,3 +14,4 @@ LANGFUSE_SECRET_KEY = { description = "Langfuse の secret key" }
 X_CLIENT_ID = { description = "X の OAuth 2.0 Client ID" }
 X_CLIENT_SECRET = { description = "X の OAuth 2.0 Client Secret（confidential client のときだけ）", if_missing = "ignore" }
 X_REFRESH_TOKEN = { description = "X の refresh token の種。Worker が一度使うとローテートして Durable Object に移る" }
+PRODUCTHUNT_API_TOKEN = { description = "Product Hunt API v2 の developer token" }
