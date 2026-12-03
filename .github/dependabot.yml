@@ -10,6 +10,15 @@ updates:
       bun-worker:
         update-types: [minor, patch]
   - package-ecosystem: bun
+    directory: "/marketing"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      bun-marketing:
+        update-types: [minor, patch]
+  - package-ecosystem: bun
     directory: "/camera"
     schedule:
       interval: weekly

@@ -1,0 +1,57 @@
+name: Deploy marketing
+
+# main に marketing/ の変更が入ったら marketing-mcp の Worker をデプロイする。手元から流し直すときは Actions の Run workflow。
+# 要るもの: repository secret CLOUDFLARE_API_TOKEN（worker/ と共有。docs/setup.md の「3. デプロイする」）。
+# Worker の secret（MCP_BEARER_TOKEN など）は手元の secrets:sync で入れる（docs/marketing.md）。ここでは扱わない。
+# secret を入れる前の初回は void deploy が必須 key の不足で止まる。secrets:sync のあと Run workflow で流し直す。
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - marketing/**
+      - mise.toml
+      - .github/workflows/deploy-marketing.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-marketing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  marketing:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: marketing
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_WORKERS_SUBDOMAIN: mix-mix
+    steps:
+      - name: CLOUDFLARE_API_TOKEN が無ければ止める
+        working-directory: .
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::repository secret CLOUDFLARE_API_TOKEN が未設定（docs/setup.md の「3. デプロイする」を見る）"
+            exit 1
+          fi
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bunx void deploy --platform cloudflare
+      # 初回のデプロイで void.lock.json が作られる・変わると知らせる（commit は手元で）
+      - name: void.lock.json が変わっていないか確かめる
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: |
+          if [ -n "$(git status --porcelain -- void.lock.json)" ]; then
+            git status --porcelain -- void.lock.json
+            echo "::warning::デプロイで marketing/void.lock.json が作られた・変わった。手元で main を pull してから bunx void deploy を流し、void.lock.json を commit する（docs/marketing.md）"
+          fi

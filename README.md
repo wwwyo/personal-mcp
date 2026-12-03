@@ -3,12 +3,13 @@
 [![CI](https://github.com/wwwyo/personal-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/wwwyo/personal-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-自分用の MCP server を 2 つ持つ repo。
+自分用の MCP server を 3 つ持つ monorepo。
 
 - `worker/`: 自分の API key で Langfuse・X・Product Hunt を呼ぶツールを 1 つにまとめた remote MCP server。[Void](https://void.cloud)（VoidZero）で作って Cloudflare Workers にデプロイする
+- `marketing/`: Product Hunt や X の公開投稿など、誰でも見られる市場の情報を読む remote MCP server（Worker 名 `marketing-mcp`）。作り方は worker/ と同じ
 - `camera/`: この Mac のカメラで手元を 1 枚撮って返すローカルの MCP server。Cloudflare Tunnel 越しに呼ぶ
 
-どちらも Cloudflare の MCP Server Portal（Access 認証）の後ろにつなぐ。デプロイ・起動の手順は別々で、Worker は [docs/setup.md](docs/setup.md)、カメラは [docs/camera.md](docs/camera.md)。
+どれも Cloudflare の MCP Server Portal（Access 認証）の後ろにつなぐ。デプロイ・起動の手順は別々で、worker/ は [docs/setup.md](docs/setup.md)、marketing/ は [docs/marketing.md](docs/marketing.md)、カメラは [docs/camera.md](docs/camera.md)。
 
 ## Worker（worker/）
 
@@ -47,6 +48,17 @@ gh workflow run deploy.yml -R wwwyo/personal-mcp  # Actions が void deploy（�
 ```
 
 `MCP_BEARER_TOKEN` を Bearer で付けて `POST https://personal-mcp.<subdomain>.workers.dev/mcp` に `tools/list` を送り、7 つのツールが返れば動いている。portal への登録と各 key の入れ方は [docs/setup.md](docs/setup.md)。
+
+## marketing（marketing/）
+
+マーケの作業で使う portal（`mcp-marketing.wwwyo.dev`）に載せる。自分のデータの鍵は持たない。
+
+| ツール | 返すもの |
+| --- | --- |
+| `producthunt_top` | Product Hunt のその日（太平洋時間）の票数順 Top N |
+| `fxtwitter_post` | X の公開投稿 1 件を URL から（非公式の FxTwitter API。key 不要） |
+
+secret・デプロイ・portal 登録は [docs/marketing.md](docs/marketing.md)。
 
 ## カメラ（camera/）
 

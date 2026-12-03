@@ -1,0 +1,24 @@
+{
+  "name": "marketing-mcp",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "typecheck": "void prepare && tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "void deploy",
+    "secrets:sync": "./scripts/sync-secrets.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.1",
+    "void": "1.11.0"
+  }
+}
