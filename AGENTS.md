@@ -37,8 +37,8 @@ personal-mcp/
 │   ├── scripts/sync-secrets.sh  fnox → void secret put
 │   └── fnox.toml           secret の名前と説明だけ（値は gitignore の fnox.local.toml）
 ├── marketing/              市場の情報を読む Worker（Worker 名 marketing-mcp）。worker/ と同じ構成で、Durable Object は持たない
-│   ├── src/server.ts       ツールの登録（producthunt_top・fxtwitter_post・hn_search・stackexchange_search・appstore_search・appstore_reviews）
-│   ├── src/fxtwitter.ts    FxTwitter API（非公式・key 不要）で X の公開投稿 1 件を読む
+│   ├── src/server.ts       ツールの登録（producthunt_top・fxtwitter_post・fxtwitter_search・fxtwitter_replies・hn_search・stackexchange_search・appstore_search・appstore_reviews）
+│   ├── src/fxtwitter.ts    FxTwitter API（非公式・key 不要）で X の公開投稿 1 件を読む。検索と返信は v2（仕様の約束なし）
 │   ├── src/hn.ts           HN Search API（Algolia・key 不要）
 │   ├── src/stackexchange.ts  Stack Exchange API v2.3（key は任意）
 │   ├── src/appstore.ts     iTunes Search API と App Store の customer reviews RSS（key 不要）
