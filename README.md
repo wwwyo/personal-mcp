@@ -53,6 +53,12 @@ gh workflow run deploy.yml -R wwwyo/personal-mcp  # Actions が void deploy（�
 
 マーケの作業で使う portal（`mcp-marketing.wwwyo.dev`）に載せる。自分のデータの鍵は持たない。
 
+入口は `marketing-mcp.wwwyo.dev` だけで、bearer token ではなく Cloudflare Access で守る。portal が Access の service token を送り、Worker は Access が付ける JWT を確かめる。
+
+```text
+agent ──OAuth──▶ MCP Server Portal ──service token──▶ Access ──JWT──▶ marketing-mcp（Workers）──▶ Product Hunt / FxTwitter
+```
+
 | ツール | 返すもの |
 | --- | --- |
 | `producthunt_top` | Product Hunt のその日（太平洋時間）の票数順 Top N |

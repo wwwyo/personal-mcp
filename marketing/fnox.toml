@@ -3,10 +3,10 @@
 # このリポジトリは public なので、値（age の暗号文を含む）は gitignore 済みの
 # fnox.local.toml に置く。fnox.local.toml の同名の定義がこの定義を丸ごと置き換える。
 # 値の入れ方と Cloudflare への流し込みは docs/marketing.md。
+# 入口の認証は Cloudflare Access の service token で、その値は Cloudflare にだけあり fnox には置かない。
 # scripts/sync-secrets.sh は、この表に provider や value が書かれていたら止まる。
 
 if_missing = "error"
 
 [secrets]
-MCP_BEARER_TOKEN = { description = "portal がこの Worker を呼ぶときの bearer token（portal の server 登録にも同じ値を使う。worker/ とは別の値）" }
 PRODUCTHUNT_API_TOKEN = { description = "Product Hunt API v2 の developer token" }

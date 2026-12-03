@@ -8,8 +8,7 @@
 # この script は値を変数から `void secret put` の stdin に渡すだけで、画面・引数・repo 内のファイルには出さない。
 # ただし void 1.11.0 は送信のあいだ値を OS の一時ディレクトリの body.json（mode 0600）に書き、終わると消す。
 # 先に `bunx void connect --platform cloudflare` で Cloudflare を選んでおく。
-# 初回は deploy の前に流す（void deploy は env.ts の必須 key がリモートに無いと止まる。
-# まだ deploy していない Worker には draft として secret が置かれる）。
+# 初回は deploy の前に流す（まだ deploy していない Worker には draft として secret が置かれる）。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,14 +22,15 @@ if git ls-files --error-unmatch fnox.local.toml >/dev/null 2>&1; then
   exit 1
 fi
 
-required=(MCP_BEARER_TOKEN)
+# ACCESS_AUD（env.ts で必須）は秘密ではなく fnox に置かないので、ここでは扱わない（docs/marketing.md）
+required=()
 # env.ts で optional のもの。無ければ producthunt_top だけが理由を返す
 optional=(PRODUCTHUNT_API_TOKEN)
 
 if (($# > 0)); then
   names=("$@")
 else
-  names=("${required[@]}" ${optional[@]+"${optional[@]}"})
+  names=(${required[@]+"${required[@]}"} ${optional[@]+"${optional[@]}"})
 fi
 
 void_bin=node_modules/.bin/void

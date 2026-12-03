@@ -41,7 +41,8 @@ personal-mcp/
 │   ├── src/server.ts       ツールの登録（producthunt_top・fxtwitter_post）
 │   ├── src/fxtwitter.ts    FxTwitter API（非公式・key 不要）で X の公開投稿 1 件を読む
 │   ├── src/producthunt.ts  Product Hunt API v2
-│   └── scripts/sync-secrets.sh, fnox.toml  worker/ と同じ（MCP_BEARER_TOKEN は worker/ と別の値）
+│   ├── src/access.ts       Cloudflare Access の JWT の検証（入口は marketing-mcp.wwwyo.dev、service token で portal だけを通す）
+│   └── scripts/sync-secrets.sh, fnox.toml  worker/ と同じ（bearer token は持たない）
 ├── camera/                 この Mac で動くカメラの MCP server（Bun）。コマンドは camera/ で実行する
 │   ├── src/index.ts        起動（127.0.0.1 にだけ bind、CAMERA_MCP_TOKEN が無ければ起動しない）
 │   ├── src/app.ts          MCP の本体とツール camera_capture（bearer を照合し、POST だけを stateless に返す）
