@@ -14,12 +14,14 @@
 | --- | --- | --- |
 | `producthunt_top` | Product Hunt のその日（太平洋時間）の票数順 Top N | `PRODUCTHUNT_API_TOKEN` |
 | `fxtwitter_post` | X の公開投稿 1 件（本文・投稿者・件数・画像と動画・引用・投票）。URL か投稿 ID で渡す | 不要（非公式の [FxTwitter API](https://github.com/FxEmbed/FxEmbed)） |
+| `fxtwitter_search` | X の公開投稿を語で（`latest` 新しい順・`top` 人気順）。続きは `next_cursor` | 不要（FxTwitter の v2 `/2/search`） |
+| `fxtwitter_replies` | X の公開投稿 1 件の元投稿・投稿者のスレッド・返信。URL か投稿 ID で渡す | 不要（FxTwitter の v2 `/2/conversation`） |
 | `hn_search` | Hacker News の投稿・コメントを語で。新しい順・期間でも絞れる。綴りの近い語の結果は既定で外す | 不要（[HN Search API](https://hn.algolia.com/api)） |
 | `stackexchange_search` | Stack Exchange の質問を語で。サイト（`softwarerecs` など）と「受理された回答なし」で絞れる | 任意 `STACKEXCHANGE_KEY`（無いと IP ごとに 1 日 300 回。Workers は IP を共有するので入れておく） |
 | `appstore_search` | App Store のアプリを語で（評価・評価数・価格と、レビューを読む `app_id`） | 不要（iTunes Search API） |
 | `appstore_reviews` | App Store のレビューを新しい順に 50 件ずつ（10 ページまで）。星の上限で絞れる | 不要（customer reviews RSS） |
 
-どれも読み取りだけ。`fxtwitter_post` は非公式 API なので、落ちている・仕様が変わることがある。プロフィールの投稿一覧・検索・鍵アカウントは読めない（それが要るときは X API、課金あり）。
+どれも読み取りだけ。`fxtwitter_*` は非公式 API なので、落ちている・仕様が変わることがある。とくに検索と返信が使う v2（`/2/...`）は FxTwitter が仕様を約束していない口で、形が想定と違えば v2 の不調と分かるエラーを返す。検索の索引は浅く、0 件や 404 は投稿が無い証拠にならない（`warnings` に出す）。プロフィールの投稿一覧・鍵アカウントは読めない（それが要るときは X API、課金あり）。
 
 ## 1. Cloudflare につなぐ
 

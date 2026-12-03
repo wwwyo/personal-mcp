@@ -41,6 +41,8 @@ test("tools/list で全ツールが見える", async () => {
     "appstore_reviews",
     "appstore_search",
     "fxtwitter_post",
+    "fxtwitter_replies",
+    "fxtwitter_search",
     "hn_search",
     "producthunt_top",
     "stackexchange_search",

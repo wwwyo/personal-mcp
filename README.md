@@ -62,6 +62,8 @@ agent ──OAuth──▶ MCP Server Portal ──service token──▶ Access
 | --- | --- |
 | `producthunt_top` | Product Hunt のその日（太平洋時間）の票数順 Top N |
 | `fxtwitter_post` | X の公開投稿 1 件を URL から（非公式の FxTwitter API。key 不要） |
+| `fxtwitter_search` | X の公開投稿を語で（FxTwitter の v2。非公式で仕様の約束がなく、索引は浅い） |
+| `fxtwitter_replies` | X の公開投稿 1 件への返信と投稿者のスレッド（FxTwitter の v2。非公式） |
 | `hn_search` | Hacker News の投稿・コメントを語で（Algolia の HN Search API。key 不要） |
 | `stackexchange_search` | Stack Exchange（Stack Overflow・Software Recommendations など）の質問を語で（公式 API。key は任意） |
 | `appstore_search` | App Store のアプリを語で（iTunes Search API。key 不要） |
