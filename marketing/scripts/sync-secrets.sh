@@ -24,8 +24,8 @@ fi
 
 # ACCESS_AUD（env.ts で必須）は秘密ではなく fnox に置かないので、ここでは扱わない（docs/marketing.md）
 required=()
-# env.ts で optional のもの。無ければ producthunt_top だけが理由を返す
-optional=(PRODUCTHUNT_API_TOKEN)
+# env.ts で optional のもの。無ければ producthunt_top が理由を返し、stackexchange_search は低い上限で動く
+optional=(PRODUCTHUNT_API_TOKEN STACKEXCHANGE_KEY)
 
 if (($# > 0)); then
   names=("$@")

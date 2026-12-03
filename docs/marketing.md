@@ -14,8 +14,12 @@
 | --- | --- | --- |
 | `producthunt_top` | Product Hunt のその日（太平洋時間）の票数順 Top N | `PRODUCTHUNT_API_TOKEN` |
 | `fxtwitter_post` | X の公開投稿 1 件（本文・投稿者・件数・画像と動画・引用・投票）。URL か投稿 ID で渡す | 不要（非公式の [FxTwitter API](https://github.com/FxEmbed/FxEmbed)） |
+| `hn_search` | Hacker News の投稿・コメントを語で。新しい順・期間でも絞れる。綴りの近い語の結果は既定で外す | 不要（[HN Search API](https://hn.algolia.com/api)） |
+| `stackexchange_search` | Stack Exchange の質問を語で。サイト（`softwarerecs` など）と「受理された回答なし」で絞れる | 任意 `STACKEXCHANGE_KEY`（無いと IP ごとに 1 日 300 回。Workers は IP を共有するので入れておく） |
+| `appstore_search` | App Store のアプリを語で（評価・評価数・価格と、レビューを読む `app_id`） | 不要（iTunes Search API） |
+| `appstore_reviews` | App Store のレビューを新しい順に 50 件ずつ（10 ページまで）。星の上限で絞れる | 不要（customer reviews RSS） |
 
-どちらも読み取りだけ。`fxtwitter_post` は非公式 API なので、落ちている・仕様が変わることがある。プロフィールの投稿一覧・検索・鍵アカウントは読めない（それが要るときは X API、課金あり）。
+どれも読み取りだけ。`fxtwitter_post` は非公式 API なので、落ちている・仕様が変わることがある。プロフィールの投稿一覧・検索・鍵アカウントは読めない（それが要るときは X API、課金あり）。
 
 ## 1. Cloudflare につなぐ
 
@@ -61,16 +65,18 @@ Access app を作り直すと AUD が変わる。新しい AUD を 3 で入れ�
 printf '%s' "$aud" | bunx void secret put ACCESS_AUD   # 秘密ではないが Access app を作るまで決まらないので secret で入れる
 ```
 
-Product Hunt の token は fnox から入れる。名前と説明は [marketing/fnox.toml](../marketing/fnox.toml)。値は `marketing/fnox.local.toml`（gitignore 済み）に age で置く。provider の書き方と `FNOX_AGE_KEY` の渡し方は setup.md の「2. secret を入れる」と同じ。
+Product Hunt の token と Stack Exchange の key は fnox から入れる。名前と説明は [marketing/fnox.toml](../marketing/fnox.toml)。値は `marketing/fnox.local.toml`（gitignore 済み）に age で置く。provider の書き方と `FNOX_AGE_KEY` の渡し方は setup.md の「2. secret を入れる」と同じ。
 
 ```bash
 export FNOX_AGE_KEY="$(security find-generic-password -a "$USER" -s mise-age-key -w)"
 # me の mise から移す（値は画面に出さない）
 mise exec -C ~/src/github.com/wwwyo/me -- printenv PRODUCTHUNT_API_TOKEN \
   | fnox -c ./fnox.local.toml set PRODUCTHUNT_API_TOKEN --provider age
+# Stack Exchange の app key（任意）。https://stackapps.com/apps/oauth/register で無料登録して出る Key を貼る
+fnox -c ./fnox.local.toml set STACKEXCHANGE_KEY --provider age
 
 bun run secrets:sync      # fnox で復号して void secret put に流す
-bunx void secret list     # 名前だけ確かめる（ACCESS_AUD と PRODUCTHUNT_API_TOKEN）
+bunx void secret list     # 名前だけ確かめる（ACCESS_AUD・PRODUCTHUNT_API_TOKEN・STACKEXCHANGE_KEY）
 ```
 
 ## 4. デプロイする
@@ -89,7 +95,7 @@ Void が独自ドメイン `marketing-mcp.wwwyo.dev` を付け（DNS も Void �
 宣言は dotfiles の `mcp/cloudflare/servers/marketing.json` が正本（server ID `marketing`、`auth_type: bearer`、`hostname: https://marketing-mcp.wwwyo.dev/mcp`、credential は service token の header、portal は `marketing`、`on_behalf: false`）。portal は credential の `headers` をそのまま upstream に付けて呼ぶ。
 
 ```bash
-# 動くことを先に確かめる（fxtwitter_post と producthunt_top の 2 つが返る）
+# 動くことを先に確かめる（6 つのツール名が返る）
 jq -r '.headers | to_entries[] | "\(.key): \(.value)"' <<<"$MARKETING_MCP_ACCESS_HEADERS" \
   | curl -sS https://marketing-mcp.wwwyo.dev/mcp -H @- \
     -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \

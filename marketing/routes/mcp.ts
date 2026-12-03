@@ -10,6 +10,7 @@ const mcp = defineHandler((c) => {
   const appEnv: Env = {
     ACCESS_AUD: env.ACCESS_AUD,
     PRODUCTHUNT_API_TOKEN: env.PRODUCTHUNT_API_TOKEN,
+    STACKEXCHANGE_KEY: env.STACKEXCHANGE_KEY,
   };
   return handleMcp(c.req.raw, appEnv);
 });

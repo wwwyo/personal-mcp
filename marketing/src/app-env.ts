@@ -12,6 +12,8 @@ export interface Env {
   ACCESS_JWKS?: JWTVerifyGetKey;
 
   PRODUCTHUNT_API_TOKEN?: string;
+  /** 任意。無くても stackexchange_search は動くが、上限が IP ごとに 1 日 300 回になる */
+  STACKEXCHANGE_KEY?: string;
 }
 
 /** ツールが利用者向けに返すエラー。メッセージに secret の値を含めない。 */

@@ -37,7 +37,14 @@ test("tools/list で全ツールが見える", async () => {
   const res = await handleMcp(rpc({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }), env);
   expect(res.status).toBe(200);
   const body = (await res.json()) as { result: { tools: { name: string }[] } };
-  expect(body.result.tools.map((t) => t.name).sort()).toEqual(["fxtwitter_post", "producthunt_top"]);
+  expect(body.result.tools.map((t) => t.name).sort()).toEqual([
+    "appstore_reviews",
+    "appstore_search",
+    "fxtwitter_post",
+    "hn_search",
+    "producthunt_top",
+    "stackexchange_search",
+  ]);
 });
 
 test("secret が無いツールは isError で理由を返す", async () => {
