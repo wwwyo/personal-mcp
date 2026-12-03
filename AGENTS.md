@@ -4,10 +4,13 @@
 
 本人が、自分の API key を手元に置かないクラウドの agent に、自分の活動記録や X・Product Hunt の情報を読ませる。
 
+本人が、マーケの作業中の agent に、Product Hunt や X の公開投稿など市場の情報を読ませる。
+
 本人が、電子工作中の手元をこの Mac のカメラ越しに Claude に見せる。
 
 Core actions:
 - 定時のルーティン（wwwyo/me の daily-start / daily-end）がツールを呼んで、その日の入力を集める — 毎日
+- マーケの作業で agent が市場の情報を読む — 不定期
 - 作業中にカメラサーバーを起動し、agent に手元を撮らせて見てもらう — 電子工作のたび
 - 新しい外部 API が要るときにツールを足す — たまに
 
@@ -34,6 +37,11 @@ personal-mcp/
 │   ├── test/               Vitest（fetch を偽物にして API の呼び方を確かめる）
 │   ├── scripts/sync-secrets.sh  fnox → void secret put
 │   └── fnox.toml           secret の名前と説明だけ（値は gitignore の fnox.local.toml）
+├── marketing/              市場の情報を読む Worker（Worker 名 marketing-mcp）。worker/ と同じ構成で、Durable Object は持たない
+│   ├── src/server.ts       ツールの登録（producthunt_top・fxtwitter_post）
+│   ├── src/fxtwitter.ts    FxTwitter API（非公式・key 不要）で X の公開投稿 1 件を読む
+│   ├── src/producthunt.ts  Product Hunt API v2
+│   └── scripts/sync-secrets.sh, fnox.toml  worker/ と同じ（MCP_BEARER_TOKEN は worker/ と別の値）
 ├── camera/                 この Mac で動くカメラの MCP server（Bun）。コマンドは camera/ で実行する
 │   ├── src/index.ts        起動（127.0.0.1 にだけ bind、CAMERA_MCP_TOKEN が無ければ起動しない）
 │   ├── src/app.ts          MCP の本体とツール camera_capture（bearer を照合し、POST だけを stateless に返す）
@@ -42,6 +50,7 @@ personal-mcp/
 │   └── test/               bun test（ffmpeg を偽物にする。ffmpeg があればテストパターンで出力指定も確かめる）
 └── docs/
     ├── setup.md            Worker のデプロイ・secret・portal 登録
+    ├── marketing.md        marketing の Worker のデプロイ・secret・portal 登録
     └── camera.md           カメラの起動・外から呼べる経路を絞る層・portal 登録
 ```
 
@@ -49,7 +58,7 @@ personal-mcp/
 
 ツールは mise で管理している（Void は Node.js 24.22 以上が要る）。
 
-worker/ と camera/ は package・lockfile・CI の job を分けている。片方の変更で他方の依存を触らない。
+worker/・marketing/・camera/ は package・lockfile・CI の job を分けている。1 つの変更で他の依存を触らない。marketing/ のコマンドは worker/ と同じ。
 
 ```bash
 mise install
@@ -69,7 +78,7 @@ bun run start       # この Mac のカメラで待つ（docs/camera.md）
 
 Void の使い方は `worker/node_modules/void/docs/` を読む（入口は `guide/quickstart.md`、コマンドは `reference/cli.md`）。
 
-Worker の secret は本人が手元で入れ、デプロイは `.github/workflows/deploy.yml` が流す（main へのマージで自動、初回は Run workflow）（[docs/setup.md](docs/setup.md)）。カメラの portal・Tunnel・Gateway の設定は dotfiles の `mcp/cloudflare/` が正本（[docs/camera.md](docs/camera.md)）。
+Worker の secret は本人が手元で入れ、デプロイは `.github/workflows/deploy.yml`（worker/）と `deploy-marketing.yml`（marketing/）が流す（main へのマージで自動、初回は Run workflow）（[docs/setup.md](docs/setup.md)・[docs/marketing.md](docs/marketing.md)）。カメラの portal・Tunnel・Gateway の設定は dotfiles の `mcp/cloudflare/` が正本（[docs/camera.md](docs/camera.md)）。
 
 ## 技術スタック
 
@@ -81,6 +90,7 @@ Worker の secret は本人が手元で入れ、デプロイは `.github/workflo
 ## 規約
 
 - **key の値を扱わない。** リポジトリ・ログ・ツールの応答・エラーメッセージに secret の値を出さない。想定外の例外は種類だけ返し、詳細は Worker のログに出す。fnox.toml には名前と説明だけを書く（public repo）
+- **自分のデータと市場の情報を分ける。** 自分の鍵で自分のデータを読むツールは worker/（portal `wwwyo`）、誰でも見られる情報を読むツールは marketing/（portal `marketing`）に置く。marketing/ に自分のデータの鍵を持たせない
 - **ツールは読み取りを既定にする。** 外部サービスに書き込むツールは足さない。足す必要が出たら、portal の tool 単位の公開設定で絞れるかと合わせて本人に確認する
 - **従量課金の API は読む件数を最小にする。** X は読んだ投稿 1 件ごとに課金される。既定のページを小さく保ち、上限で打ち切ったら warnings と truncated で知らせる（黙って切らない）
 - **取得の規則は wwwyo/me の daily スキルと揃える。** Langfuse の窓と集計は daily-end の day_sessions.py、X は x_fetch.py、Product Hunt は rss skill の fetch.py が元。挙動を変えたら呼び出し側のスキルも直す
