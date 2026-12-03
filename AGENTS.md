@@ -4,7 +4,7 @@
 
 本人が、自分の API key を手元に置かないクラウドの agent に、自分の活動記録や X・Product Hunt の情報を読ませる。
 
-本人が、マーケの作業中の agent に、Product Hunt や X の公開投稿など市場の情報を読ませる。
+本人が、マーケの作業中の agent に、Product Hunt・X の公開投稿・HN・Stack Exchange・App Store のレビューなど市場の情報を読ませる。
 
 本人が、電子工作中の手元をこの Mac のカメラ越しに Claude に見せる。
 
@@ -38,10 +38,15 @@ personal-mcp/
 │   ├── scripts/sync-secrets.sh  fnox → void secret put
 │   └── fnox.toml           secret の名前と説明だけ（値は gitignore の fnox.local.toml）
 ├── marketing/              市場の情報を読む Worker（Worker 名 marketing-mcp）。worker/ と同じ構成で、Durable Object は持たない
-│   ├── src/server.ts       ツールの登録（producthunt_top・fxtwitter_post）
+│   ├── src/server.ts       ツールの登録（producthunt_top・fxtwitter_post・hn_search・stackexchange_search・appstore_search・appstore_reviews）
 │   ├── src/fxtwitter.ts    FxTwitter API（非公式・key 不要）で X の公開投稿 1 件を読む
+│   ├── src/hn.ts           HN Search API（Algolia・key 不要）
+│   ├── src/stackexchange.ts  Stack Exchange API v2.3（key は任意）
+│   ├── src/appstore.ts     iTunes Search API と App Store の customer reviews RSS（key 不要）
+│   ├── src/text.ts         他人の本文の HTML を素の文字にして長さを切る
 │   ├── src/producthunt.ts  Product Hunt API v2
-│   └── scripts/sync-secrets.sh, fnox.toml  worker/ と同じ（MCP_BEARER_TOKEN は worker/ と別の値）
+│   ├── src/access.ts       Cloudflare Access の JWT の検証（入口は marketing-mcp.wwwyo.dev、service token で portal だけを通す）
+│   └── scripts/sync-secrets.sh, fnox.toml  worker/ と同じ（bearer token は持たない）
 ├── camera/                 この Mac で動くカメラの MCP server（Bun）。コマンドは camera/ で実行する
 │   ├── src/index.ts        起動（127.0.0.1 にだけ bind、CAMERA_MCP_TOKEN が無ければ起動しない）
 │   ├── src/app.ts          MCP の本体とツール camera_capture（bearer を照合し、POST だけを stateless に返す）

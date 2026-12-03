@@ -1,16 +1,17 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { isAuthorized } from "./auth.ts";
+import { verifyAccess } from "./access.ts";
 import type { Env } from "./app-env.ts";
 import { buildServer } from "./server.ts";
 
 /**
  * 市場を見るための外部サービスを呼ぶ remote MCP server の本体（routes/mcp.ts が /mcp で呼ぶ）。
- * Cloudflare MCP Server Portal の upstream として、portal が付ける bearer token だけを受ける。
+ * Cloudflare MCP Server Portal の upstream。portal は Access の service token を header で送り、
+ * edge の Access が通したリクエストに付く JWT だけを受ける（検証は access.ts）。
  * stateless（session を持たない）の Streamable HTTP で、POST ごとに server を作る。
  */
 export async function handleMcp(request: Request, env: Env): Promise<Response> {
-  if (!(await isAuthorized(request.headers.get("Authorization"), env.MCP_BEARER_TOKEN))) {
-    return new Response("unauthorized", { status: 401, headers: { "WWW-Authenticate": "Bearer" } });
+  if (!(await verifyAccess(request, env.ACCESS_AUD, env.ACCESS_TEAM_DOMAIN, env.ACCESS_JWKS))) {
+    return new Response("forbidden", { status: 403 });
   }
   if (request.method !== "POST") {
     // stateless なので SSE の GET と session の DELETE は持たない

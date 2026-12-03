@@ -1,21 +1,33 @@
 import { expect, test } from "vitest";
+import type { Env } from "../src/app-env.ts";
 import { handleMcp } from "../src/mcp.ts";
+import { AUD, jwks, signAccess, TEAM } from "./access-fixture.ts";
 
-const env = { MCP_BEARER_TOKEN: "tok" } as never;
-const rpc = (body: unknown, auth = "Bearer tok") =>
-  new Request("https://marketing-mcp.example.workers.dev/mcp", {
+const env: Env = { ACCESS_AUD: AUD, ACCESS_TEAM_DOMAIN: TEAM, ACCESS_JWKS: jwks };
+const jwt = await signAccess();
+const rpc = (body: unknown, token: string | null = jwt) =>
+  new Request("https://marketing-mcp.wwwyo.dev/mcp", {
     method: "POST",
-    headers: { Authorization: auth, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    headers: {
+      ...(token ? { "Cf-Access-Jwt-Assertion": token } : {}),
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+    },
     body: JSON.stringify(body),
   });
 
-test("bearer が違えば 401", async () => {
-  const res = await handleMcp(rpc({}, "Bearer nope"), env);
-  expect(res.status).toBe(401);
+test("Access の JWT が無ければ 403", async () => {
+  const res = await handleMcp(rpc({}, null), env);
+  expect(res.status).toBe(403);
+});
+
+test("aud の違う JWT は 403", async () => {
+  const res = await handleMcp(rpc({}, await signAccess({ aud: "other" })), env);
+  expect(res.status).toBe(403);
 });
 
 test("POST 以外は 405", async () => {
-  const req = new Request("https://marketing-mcp.example.workers.dev/mcp", { headers: { Authorization: "Bearer tok" } });
+  const req = new Request("https://marketing-mcp.wwwyo.dev/mcp", { headers: { "Cf-Access-Jwt-Assertion": jwt } });
   const res = await handleMcp(req, env);
   expect(res.status).toBe(405);
   expect(res.headers.get("Allow")).toBe("POST");
@@ -25,7 +37,14 @@ test("tools/list で全ツールが見える", async () => {
   const res = await handleMcp(rpc({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }), env);
   expect(res.status).toBe(200);
   const body = (await res.json()) as { result: { tools: { name: string }[] } };
-  expect(body.result.tools.map((t) => t.name).sort()).toEqual(["fxtwitter_post", "producthunt_top"]);
+  expect(body.result.tools.map((t) => t.name).sort()).toEqual([
+    "appstore_reviews",
+    "appstore_search",
+    "fxtwitter_post",
+    "hn_search",
+    "producthunt_top",
+    "stackexchange_search",
+  ]);
 });
 
 test("secret が無いツールは isError で理由を返す", async () => {

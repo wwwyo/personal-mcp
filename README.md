@@ -6,7 +6,7 @@
 自分用の MCP server を 3 つ持つ monorepo。
 
 - `worker/`: 自分の API key で Langfuse・X・Product Hunt を呼ぶツールを 1 つにまとめた remote MCP server。[Void](https://void.cloud)（VoidZero）で作って Cloudflare Workers にデプロイする
-- `marketing/`: Product Hunt や X の公開投稿など、誰でも見られる市場の情報を読む remote MCP server（Worker 名 `marketing-mcp`）。作り方は worker/ と同じ
+- `marketing/`: Product Hunt・X の公開投稿・HN・Stack Exchange・App Store のレビューなど、誰でも見られる市場の情報を読む remote MCP server（Worker 名 `marketing-mcp`）。作り方は worker/ と同じ
 - `camera/`: この Mac のカメラで手元を 1 枚撮って返すローカルの MCP server。Cloudflare Tunnel 越しに呼ぶ
 
 どれも Cloudflare の MCP Server Portal（Access 認証）の後ろにつなぐ。デプロイ・起動の手順は別々で、worker/ は [docs/setup.md](docs/setup.md)、marketing/ は [docs/marketing.md](docs/marketing.md)、カメラは [docs/camera.md](docs/camera.md)。
@@ -53,10 +53,20 @@ gh workflow run deploy.yml -R wwwyo/personal-mcp  # Actions が void deploy（�
 
 マーケの作業で使う portal（`mcp-marketing.wwwyo.dev`）に載せる。自分のデータの鍵は持たない。
 
+入口は `marketing-mcp.wwwyo.dev` だけで、bearer token ではなく Cloudflare Access で守る。portal が Access の service token を送り、Worker は Access が付ける JWT を確かめる。
+
+```text
+agent ──OAuth──▶ MCP Server Portal ──service token──▶ Access ──JWT──▶ marketing-mcp（Workers）──▶ Product Hunt / FxTwitter / HN / Stack Exchange / App Store
+```
+
 | ツール | 返すもの |
 | --- | --- |
 | `producthunt_top` | Product Hunt のその日（太平洋時間）の票数順 Top N |
 | `fxtwitter_post` | X の公開投稿 1 件を URL から（非公式の FxTwitter API。key 不要） |
+| `hn_search` | Hacker News の投稿・コメントを語で（Algolia の HN Search API。key 不要） |
+| `stackexchange_search` | Stack Exchange（Stack Overflow・Software Recommendations など）の質問を語で（公式 API。key は任意） |
+| `appstore_search` | App Store のアプリを語で（iTunes Search API。key 不要） |
+| `appstore_reviews` | App Store のアプリのレビューを新しい順に、星で絞って（customer reviews RSS。key 不要） |
 
 secret・デプロイ・portal 登録は [docs/marketing.md](docs/marketing.md)。
 
