@@ -56,7 +56,7 @@ mise exec -C ~/src/github.com/wwwyo/me -- printenv X_CLIENT_ID | s X_CLIENT_ID
 mise exec -C ~/src/github.com/wwwyo/me -- printenv X_CLIENT_SECRET | s X_CLIENT_SECRET   # confidential client のときだけ
 ```
 
-X の refresh token は X の OAuth 2.0（PKCE、`offline.access` を含める）で取り、`s X_REFRESH_TOKEN` で入れる。
+X の refresh token は X の OAuth 2.0（PKCE、scope は `offline.access`・`tweet.read`・`users.read`・`bookmark.read`）で取り、`s X_REFRESH_TOKEN` で入れる。
 
 **X の refresh token は 1 本を共有できない。** X は refresh のたびに refresh token をローテートし、古い方を失効させる。Worker に入れた token を別のクライアントでも使うと、どちらかが使えなくなる。
 
