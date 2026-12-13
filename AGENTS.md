@@ -9,7 +9,7 @@
 本人が、電子工作中の手元をこの Mac のカメラ越しに Claude に見せる。
 
 Core actions:
-- 定時のルーティン（wwwyo/me の daily-start / daily-end）がツールを呼んで、その日の入力を集める — 毎日
+- クラウドの agent がツールを呼んで、自分の活動記録や X の投稿・ブックマークを読む — 不定期
 - マーケの作業で agent が市場の情報を読む — 不定期
 - 作業中にカメラサーバーを起動し、agent に手元を撮らせて見てもらう — 電子工作のたび
 - 新しい外部 API が要るときにツールを足す — たまに
@@ -97,7 +97,7 @@ Worker の secret は本人が手元で入れ、デプロイは `.github/workflo
 - **自分のデータと市場の情報を分ける。** 自分の鍵で自分のデータを読むツールは worker/（portal `wwwyo`）、誰でも見られる情報を読むツールは marketing/（portal `marketing`）に置く。marketing/ に自分のデータの鍵を持たせない
 - **ツールは読み取りを既定にする。** 外部サービスに書き込むツールは足さない。足す必要が出たら、portal の tool 単位の公開設定で絞れるかと合わせて本人に確認する
 - **従量課金の API は読む件数を最小にする。** X は読んだ投稿 1 件ごとに課金される。既定のページを小さく保ち、上限で打ち切ったら warnings と truncated で知らせる（黙って切らない）
-- **取得の規則は wwwyo/me の daily スキルと揃える。** Langfuse の窓と集計は daily-end の day_sessions.py、X は x_fetch.py、Product Hunt は rss skill の fetch.py が元。挙動を変えたら呼び出し側のスキルも直す
+- **Langfuse の取り方は dotfiles の session_eval.py と揃える。** 窓や集計、Product Hunt の挙動を変えたら、呼び出し側の wwwyo/me の skill（opinion-distill・rss）も直す
 - Worker にツールを足すときは `worker/src/server.ts` に登録し、API の呼び方を fetch の偽物でテストし、`worker/test/mcp.test.ts` のツール一覧と README の表を更新する。secret が増えたら `worker/` の `env.ts`・`src/app-env.ts`・`routes/mcp.ts`・`fnox.toml`・`scripts/sync-secrets.sh`・docs/setup.md を同じ変更で直す
 - **Durable Object の名前を変えない。** `worker/durable-objects/x-tokens.ts` の `name` と、`worker/src/server.ts` が使うインスタンス名 `default` を変えると、保存済みの X token と既読を失う。`void.lock.json` の migration は消したり並べ替えたりしない
 - **カメラは呼ばれたときだけ撮る。** 常時録画・定期撮影・画像の保存を足さない。`127.0.0.1` 以外への bind、token なしの起動、画面キャプチャの撮影も許さない。外から届く経路を変えるとき（port・portal・Access）は docs/camera.md の層の表と dotfiles の宣言を同じ変更で直す

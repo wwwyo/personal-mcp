@@ -39,7 +39,7 @@ export function buildServer(env: Env): McpServer {
     {
       title: "Langfuse: その日の session 一覧",
       description:
-        "JST の暦日に observation がある agent session の一覧（最初と最後の時刻、obs 数、cwd・git_branch などの metadata）。daily-end の活動記録の入口。記録 comment は langfuse_session_records で引く。",
+        "JST の暦日に observation がある agent session の一覧（最初と最後の時刻、obs 数、cwd・git_branch などの metadata）。記録 comment は langfuse_session_records で引く。",
       inputSchema: {
         date: DATE.optional().describe("JST の暦日。省略時は今日（JST）"),
         max_pages: z.number().int().min(1).max(80).optional().describe("observations のページ上限（1 ページ 1000 件）。既定 40"),
@@ -113,7 +113,7 @@ export function buildServer(env: Env): McpServer {
     {
       title: "X: 未読のブックマーク",
       description:
-        "まだ既読にしていない X のブックマークを新しい順に返す（従量課金。既定は 1 ページ 5 件、ページが丸ごと新規のときだけ次を読む）。既読にはしないので、daily/<date>/bookmarks.md に書き出したら x_bookmarks_mark_seen に id と walk_complete を渡す。",
+        "まだ既読にしていない X のブックマークを新しい順に返す（従量課金。既定は 1 ページ 5 件、ページが丸ごと新規のときだけ次を読む）。既読にはしないので、書き出したら x_bookmarks_mark_seen に id と walk_complete を渡す。",
       inputSchema: {
         known_ids: z.array(TWEET_ID).max(5000).optional().describe("既に書き出し済みの id（サーバー側の既読と合わせて除外する）"),
         page_size: z.number().int().min(5).max(100).optional(),
