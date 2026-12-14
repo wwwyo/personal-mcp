@@ -1,4 +1,4 @@
-/** 日付まわり。daily/ の日付は JST。 */
+/** 日付まわり。日付は JST の暦日で扱う。 */
 
 import { ToolError } from "./app-env.ts";
 

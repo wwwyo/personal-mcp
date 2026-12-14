@@ -9,7 +9,7 @@ if_missing = "error"
 
 [secrets]
 MCP_BEARER_TOKEN = { description = "portal がこの Worker を呼ぶときの bearer token（portal の server 登録にも同じ値を使う）" }
-LANGFUSE_PUBLIC_KEY = { description = "Langfuse の public key（daily-end と同じ project）" }
+LANGFUSE_PUBLIC_KEY = { description = "Langfuse の public key" }
 LANGFUSE_SECRET_KEY = { description = "Langfuse の secret key" }
 X_CLIENT_ID = { description = "X の OAuth 2.0 Client ID" }
 X_CLIENT_SECRET = { description = "X の OAuth 2.0 Client Secret（confidential client のときだけ）", if_missing = "ignore" }

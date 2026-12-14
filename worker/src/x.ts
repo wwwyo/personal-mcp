@@ -1,7 +1,6 @@
 import { ToolError } from "./app-env.ts";
 import type { AccessTokenResult, BookmarksState, XAppConfig } from "./x-state.ts";
 
-// wwwyo/me の daily-end の x_fetch.py と同じ API・同じ課金上の配慮で取る。
 // 課金は「読んだ投稿 1 件ごと」。bookmarks は since_id が無く毎回先頭から読むので、
 // 既定ページは API 下限の 5 件にし、ページが丸ごと新規のときだけ次を読む。
 

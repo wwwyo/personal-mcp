@@ -18,7 +18,7 @@ bunx void connect --platform cloudflare
 
 ブラウザで Cloudflare にログインし、デプロイ先のアカウントを選ぶ（ブラウザが開かなければ表示された URL とコードで承認する）。セッションは `bunx void cloudflare status` / `logout` で確認・破棄できる。
 
-`LANGFUSE_BASE_URL` は `env.ts` の既定値で daily-end と同じ JP instance（`https://jp.cloud.langfuse.com`）にしてある。別の instance を使うときだけ secret で入れる。
+`LANGFUSE_BASE_URL` は `env.ts` の既定値で JP instance（`https://jp.cloud.langfuse.com`）にしてある。別の instance を使うときだけ secret で入れる。
 
 **以前 wrangler でこの Worker をデプロイしたことがある場合**は、先に Cloudflare のダッシュボードで Worker `personal-mcp` を削除する。Void 版は X の token を持つ Durable Object を `XTokensDurableObject`（binding `X_TOKENS`）として作り直しており、wrangler 版の `XTokenStore` とその中身（ローテート後の X token・ブックマークの既読）は引き継がない。削除したら X の refresh token は下の手順で取り直して入れる。
 
@@ -56,15 +56,9 @@ mise exec -C ~/src/github.com/wwwyo/me -- printenv X_CLIENT_ID | s X_CLIENT_ID
 mise exec -C ~/src/github.com/wwwyo/me -- printenv X_CLIENT_SECRET | s X_CLIENT_SECRET   # confidential client のときだけ
 ```
 
-X の refresh token は me の `x_auth.py` が age で暗号化して持っている。復号してそのまま渡す。
+X の refresh token は X の OAuth 2.0（PKCE、scope は `offline.access`・`tweet.read`・`users.read`・`bookmark.read`）で取り、`s X_REFRESH_TOKEN` で入れる。
 
-```bash
-me=~/src/github.com/wwwyo/me/.agents/skills/daily-end/tools/x
-age -d -i <(security find-generic-password -a "$USER" -s mise-age-key -w) "$me/.x-tokens.local.age" \
-  | jq -r .refresh_token | s X_REFRESH_TOKEN
-```
-
-**X の refresh token は 1 本を共有できない。** X は refresh のたびに refresh token をローテートし、古い方を失効させる。Worker が一度 refresh すると、手元の `x_fetch.py` が持つ token は使えなくなる（逆も同じ）。手元の daily-end から X の取得を外す時点で入れる。手元も残すなら、`x_auth.py login` をもう一度通して別の token を作り、そちらを渡す。
+**X の refresh token は 1 本を共有できない。** X は refresh のたびに refresh token をローテートし、古い方を失効させる。Worker に入れた token を別のクライアントでも使うと、どちらかが使えなくなる。
 
 最後に Worker へ流す。`X_REFRESH_TOKEN` をまだ入れていないときは、全部流す `bun run secrets:sync` は止まるので、入れたものを名前で並べる（`./scripts/sync-secrets.sh MCP_BEARER_TOKEN LANGFUSE_PUBLIC_KEY …`）。`sync-secrets.sh` は値を `void secret put` の stdin に渡すだけで、画面・引数・repo 内のファイルには出さない。ただし void（1.11.0）自身は送信のあいだ値を OS の一時ディレクトリの `body.json`（mode 0600）に書き、送信後に消す。まだデプロイしていない Worker には draft として置かれる。
 
@@ -136,6 +130,6 @@ fnox get MCP_BEARER_TOKEN | sed 's/^/Authorization: Bearer /' \
 
 ## ブックマークの既読
 
-`x_bookmarks` は未読だけを返し、既読にはしない。呼び出し側が `daily/<date>/bookmarks.md` に書き出してから、返った id と `walk_complete` を `x_bookmarks_mark_seen` に渡す。書き出しの前に落ちても次回また同じものが返る。
+`x_bookmarks` は未読だけを返し、既読にはしない。呼び出し側が書き出してから、返った id と `walk_complete` を `x_bookmarks_mark_seen` に渡す。書き出しの前に落ちても次回また同じものが返る。
 
-最初の 1 回は Worker に既読が無いので、ブックマークを先頭から最大 50 ページ（250 件）読む。手元の `.x-state.local.json` の `seen_ids` を `x_bookmarks_mark_seen` に `walk_complete: true` で渡しておくと、その分を読まずに済む。
+最初の 1 回は Worker に既読が無いので、ブックマークを先頭から最大 50 ページ（250 件）読む。

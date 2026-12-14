@@ -1,7 +1,7 @@
 import { type Env, ToolError, requireSecret } from "./app-env.ts";
 import { dayWindow, isoSeconds } from "./time.ts";
 
-// wwwyo/me の daily-end（day_sessions.py）と dotfiles の session_eval.py と同じ取り方をする。
+// dotfiles の session_eval.py と同じ取り方をする。
 // 書き込み系の API は呼ばない（このサーバーは読み取り専用）。
 
 const OBS_PAGE_LIMIT = 1000; // v2 observations の上限
@@ -13,7 +13,7 @@ export const RECORD_MARKER = "<!-- session-eval";
 export const SCORE_WATERMARK = "evaluated_until";
 /** v2 は metadata を 200 字で切ることがあるので展開を指定する（session_eval.py と同じ） */
 const EXPAND_METADATA = "cwd,transcript_path,git_branch,telemetry_summary";
-/** day_sessions.py の WORKERS と同じ。Langfuse の 429 を避ける */
+/** 同時に取る session 数。Langfuse の 429 を避ける */
 const RECORD_CONCURRENCY = 8;
 const SESSION_ID_RE = /^[A-Za-z0-9._~:+-]{1,200}$/;
 const HINT_KEYS = ["cwd", "transcript_path", "git_branch", "repo_root", "repo_name"] as const;
@@ -100,7 +100,7 @@ export interface SessionSummary {
   hints: Partial<Record<(typeof HINT_KEYS)[number], string>>;
 }
 
-/** observation 一覧を session ごとに畳む（day_sessions.py の _list_sessions と同じ規則） */
+/** observation 一覧を session ごとに畳む */
 export function summarizeObservations(observations: Json[]) {
   const sessions = new Map<string, SessionSummary>();
   const unsafe = new Set<string>();
@@ -158,7 +158,7 @@ export async function daySessions(client: LangfuseClient, date: string, maxPages
     maxPages,
   );
   if (truncated) {
-    // 部分一覧は「活動の取りこぼし」を静かに生むので返さない（day_sessions.py と同じ方針）
+    // 部分一覧は「活動の取りこぼし」を静かに生むので返さない
     throw new ToolError(`observations が max_pages=${maxPages} を超えた。max_pages を上げて取り直す`);
   }
   return {
