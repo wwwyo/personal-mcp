@@ -12,14 +12,14 @@
     "secrets:sync": "./scripts/sync-secrets.sh"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "jose": "6.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2",
-    "void": "1.14.0"
+    "void": "1.18.1"
   }
 }
